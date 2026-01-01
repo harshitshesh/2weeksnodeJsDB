@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>     
+</head>
+<body>
+    
+
+    <div>
+
+<h2>Task manger with crud</h2>
+
+
+<input id="title" type="text" placeholder="title">
+
+<input id="description" type="text" placeholder="description">
+
+<select id="status">
+
+    <option value="pending">Pending</option>
+    <option value="compelete">Completed</option>
+</select>
+
+<button onclick="cratetask()">create task</button>
+<button onclick="gettasks()">Show all task</button>
+
+<input type="number" id="taskid" placeholder="enter id">
+
+<button onclick="gettaskid()">id task</button>
+
+<button onclick="updatetask()">update task</button>
+<button onclick="deletetask()">delete</button>
+
+
+<div id="tasklist"></div>
+    </div>
+
+
+</body>
+
+<script>
+
+const api =  "http://localhost:3000/tasks"
+
+
+function cratetask(){
+
+    const title = document.getElementById('title').value;
+    const description = document.getElementById("description").value
+    const status = document.getElementById("status").value
+
+    fetch(api,{
+        method:"POST",
+        headers:{
+            'Content-Type':"application/json"
+        },
+
+        body: JSON.stringify({
+            title,
+            description,
+            status
+        })
+    })
+
+
+    .then(res => res.json())
+    .then(data => {
+        alert("task added")
+        console.log(data)
+    })
+
+}
+
+
+
+function gettasks(){
+
+    fetch(api)
+    .then(res => res.json())
+    .then(data => {
+        const list = document.getElementById("tasklist")
+        list.innerHTML = "";
+
+
+        data.forEach(t => {
+            const div = document.createElement("div")
+
+            div.className = "task"
+            div.innerHTML = `
+            
+            <b>ID:</b> ${t.id}<br/>
+
+            <b>Title:</b> ${t.title} <br/>
+            <hr/>
+            <p>${t.description}</p>
+            <br/>
+            <b>Status:</b> ${t.status}
+            
+            `;
+            list.appendChild(div)
+        });
+    })
+}
+
+
+function gettaskid(){
+    const id = document.getElementById("taskid").value;
+
+    fetch(`${api}/${id}`)
+    .then(res => res.json())
+    .then(data => {
+        alert(JSON.stringify(data))
+    })
+
+}
+
+function updatetask(){
+    const id = document.getElementById("taskid").value
+
+    const title = document.getElementById("title").value;
+    const des = document.getElementById("description")
+    const status = document.getElementById("status").value
+
+
+    fetch(`${api}/${id}`,{
+        method:"PUT",
+        headers:{
+            "Content-Type": " application/json"
+        },
+        body: JSON.stringify({
+            title,
+            des,
+            status
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("task updated")
+        console.log(data)
+    })
+}
+
+
+function deletetask(){
+
+    const id = document.getElementById("taskid").value
+
+    fetch(`${api}/${id}`,{
+        method:"DELETE"
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("task delted")
+        console.log(data)
+    })
+}
+</script>
+</html>
